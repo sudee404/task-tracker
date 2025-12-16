@@ -1,0 +1,385 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ task.title }} - Task Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Back Button & Actions -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a href="{% url 'task_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Tasks
+            </a>
+        </div>
+        <div class="btn-group">
+            {% if can_edit %}
+            <a href="{% url 'task_edit' task.pk %}" class="btn btn-outline-primary">
+                <i class="bi bi-pencil me-2"></i>Edit
+            </a>
+            {% endif %}
+            
+            {% if task.status != 'complete' and can_edit %}
+            <a href="{% url 'task_complete' task.pk %}" class="btn btn-success">
+                <i class="bi bi-check-circle me-2"></i>Mark Complete
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Task Details -->
+        <div class="col-lg-8">
+            <!-- Task Header Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge 
+                                    {% if task.priority == 'high' %}bg-danger
+                                    {% elif task.priority == 'medium' %}bg-warning
+                                    {% else %}bg-info{% endif %} me-3">
+                                    {{ task.get_priority_display }} Priority
+                                </span>
+                                <span class="badge 
+                                    {% if task.status == 'pending' %}bg-secondary
+                                    {% elif task.status == 'in_progress' %}bg-info
+                                    {% else %}bg-success{% endif %}">
+                                    {{ task.get_status_display }}
+                                </span>
+                            </div>
+                            <h1 class="h2 mb-2 fw-bold">{{ task.title }}</h1>
+                            {% if task.due_date %}
+                            <div class="d-flex align-items-center text-muted">
+                                <i class="bi bi-calendar me-2"></i>
+                                <span class="me-3">Due: {{ task.due_date|date:"F j, Y" }}</span>
+                                
+                                {% if task.due_date < today %}
+                                <span class="badge bg-danger">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>Overdue
+                                </span>
+                                {% elif task.due_date == today %}
+                                <span class="badge bg-warning">
+                                    <i class="bi bi-clock me-1"></i>Due Today
+                                </span>
+                                {% elif task.due_date|date:"Y-m-d" == today|date:"Y-m-d" %}
+                                <span class="badge bg-warning">
+                                    <i class="bi bi-clock me-1"></i>Due Today
+                                </span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        {% if task.status == 'complete' %}
+                        <div class="text-end">
+                            <div class="badge bg-success bg-opacity-10 text-success p-3 rounded-3">
+                                <i class="bi bi-check-circle-fill fs-4 d-block mb-2"></i>
+                                Completed
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <h5 class="mb-3 border-bottom pb-2">
+                            <i class="bi bi-card-text me-2"></i>Description
+                        </h5>
+                        <div class="p-3 bg-light rounded-3">
+                            {% if task.description %}
+                                {{ task.description|linebreaks }}
+                            {% else %}
+                                <p class="text-muted fst-italic mb-0">No description provided</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Timeline -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>Activity Timeline
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-1">Task Created</h6>
+                                    <small class="text-muted">{{ task.created_at|date:"M j, Y g:i A" }}</small>
+                                </div>
+                                <p class="text-muted small mb-0">Created by {{ task.created_by.get_full_name|default:task.created_by.username }}</p>
+                            </div>
+                        </div>
+                        
+                        {% if task.assigned_to %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-1">Assigned to {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}</h6>
+                                    <small class="text-muted">{{ task.created_at|date:"M j, Y" }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if task.status == 'in_progress' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-warning"></div>
+                            <div class="timeline-content">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-1">Marked as In Progress</h6>
+                                    <small class="text-muted">{{ task.updated_at|date:"M j, Y g:i A" }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if task.status == 'complete' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-1">Task Completed</h6>
+                                    <small class="text-muted">{{ task.updated_at|date:"M j, Y g:i A" }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-secondary"></div>
+                            <div class="timeline-content">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-1">Last Updated</h6>
+                                    <small class="text-muted">{{ task.updated_at|date:"M j, Y g:i A" }}</small>
+                                </div>
+                                <p class="text-muted small mb-0">Task information was last modified</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar with Meta Information -->
+        <div class="col-lg-4">
+            <!-- Task Info Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>Task Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6 class="text-muted mb-2">Assigned To</h6>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar me-3">
+                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" 
+                                     style="width: 40px; height: 40px;">
+                                    {{ task.assigned_to.username|first|upper|default:"?" }}
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">
+                                    {% if task.assigned_to %}
+                                        {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}
+                                    {% else %}
+                                        <span class="text-muted">Unassigned</span>
+                                    {% endif %}
+                                </h6>
+                                {% if task.assigned_to %}
+                                <small class="text-muted">{{ task.assigned_to.email|default:"No email" }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="text-muted mb-2">Created By</h6>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar me-3">
+                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" 
+                                     style="width: 40px; height: 40px;">
+                                    {{ task.created_by.username|first|upper }}
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">{{ task.created_by.get_full_name|default:task.created_by.username }}</h6>
+                                <small class="text-muted">{{ task.created_by.email|default:"No email" }}</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-6">
+                            <h6 class="text-muted mb-2">Created</h6>
+                            <p class="mb-0">
+                                <i class="bi bi-calendar-plus me-2"></i>
+                                {{ task.created_at|date:"M j, Y" }}
+                            </p>
+                            <small class="text-muted">{{ task.created_at|time:"g:i A" }}</small>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-muted mb-2">Updated</h6>
+                            <p class="mb-0">
+                                <i class="bi bi-clock-history me-2"></i>
+                                {{ task.updated_at|date:"M j, Y" }}
+                            </p>
+                            <small class="text-muted">{{ task.updated_at|time:"g:i A" }}</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="text-muted mb-2">Task ID</h6>
+                        <code class="bg-light p-2 rounded d-block">{{ task.id }}</code>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="border-top pt-4">
+                        <h6 class="text-muted mb-3">Quick Actions</h6>
+                        <div class="d-grid gap-2">
+                            {% if can_edit and task.status != 'complete' %}
+                            <a href="{% url 'task_complete' task.pk %}" class="btn btn-success">
+                                <i class="bi bi-check-circle me-2"></i>Mark as Complete
+                            </a>
+                            {% endif %}
+                            
+                            {% if task.status == 'complete' %}
+                            <button class="btn btn-outline-secondary" disabled>
+                                <i class="bi bi-check-all me-2"></i>Task Completed
+                            </button>
+                            {% endif %}
+                            
+                            <a href="{% url 'task_edit' task.pk %}" class="btn btn-outline-primary">
+                                <i class="bi bi-pencil me-2"></i>Edit Task
+                            </a>
+                            
+                            {% if task.assigned_to and task.assigned_to.email %}
+                            <a href="mailto:{{ task.assigned_to.email }}?subject=Task: {{ task.title|urlencode }}&body=Regarding task: {{ task.title|urlencode }}%0A%0A{{ task.description|truncatechars:100|urlencode }}" 
+                               class="btn btn-outline-info">
+                                <i class="bi bi-envelope me-2"></i>Email Assignee
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+    
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 0.5rem;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background-color: #e9ecef;
+    }
+    
+    .timeline-item {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+    
+    .timeline-marker {
+        position: absolute;
+        left: -2rem;
+        top: 0;
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 50%;
+        border: 3px solid white;
+    }
+    
+    .timeline-content {
+        padding-left: 0.5rem;
+    }
+    
+    .avatar {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .progress-bar {
+        transition: width 0.6s ease;
+    }
+    
+    .hover-lift {
+        transition: transform 0.2s ease;
+    }
+    
+    .hover-lift:hover {
+        transform: translateY(-2px);
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Update relative time
+    function updateRelativeTime() {
+        const timeElements = document.querySelectorAll('.relative-time');
+        timeElements.forEach(el => {
+            const timestamp = el.getAttribute('data-timestamp');
+            if (timestamp) {
+                const time = new Date(timestamp);
+                const now = new Date();
+                const diff = now - time;
+                
+                const seconds = Math.floor(diff / 1000);
+                const minutes = Math.floor(seconds / 60);
+                const hours = Math.floor(minutes / 60);
+                const days = Math.floor(hours / 24);
+                
+                if (days > 0) {
+                    el.textContent = `${days} day${days !== 1 ? 's' : ''} ago`;
+                } else if (hours > 0) {
+                    el.textContent = `${hours} hour${hours !== 1 ? 's' : ''} ago`;
+                } else if (minutes > 0) {
+                    el.textContent = `${minutes} minute${minutes !== 1 ? 's' : ''} ago`;
+                } else {
+                    el.textContent = 'Just now';
+                }
+            }
+        });
+    }
+    
+    // Initial update
+    updateRelativeTime();
+    
+    // Update every minute
+    setInterval(updateRelativeTime, 60000);
+    
+    // Copy task ID to clipboard
+    document.querySelectorAll('.copy-task-id').forEach(button => {
+        button.addEventListener('click', function() {
+            const taskId = document.querySelector('.task-id-code').textContent;
+            navigator.clipboard.writeText(taskId).then(() => {
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="bi bi-check me-1"></i>Copied!';
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                }, 2000);
+            });
+        });
+    });
+});
+</script>
+{% endblock %}
