@@ -1,0 +1,12 @@
+{% extends 'index/base.html' %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+    <h1>Welcome to Team Task Tracker</h1>
+    {% if user.is_authenticated %}
+        <p>Hello, {{ user.username }}! Go to <a href="{% url 'task_list' %}">Tasks</a>.</p>
+    {% else %}
+        <p>Please <a href="{% url 'login' %}">login</a> or <a href="{% url 'register' %}">register</a>.</p>
+    {% endif %}
+{% endblock %}

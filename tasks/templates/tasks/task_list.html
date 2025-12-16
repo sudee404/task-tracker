@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Tasks{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">All Tasks</h1>
+
+<div class="row mb-3">
+    <div class="col">
+        <a href="{% url 'task_add' %}" class="btn btn-primary">+ Add New Task</a>
+    </div>
+</div>
+
+<table class="table table-hover align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Assigned To</th>
+            <th>Created By</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for task in tasks %}
+            <tr class="{% if task.status == 'complete' %}table-success{% elif task.status == 'in_progress' %}table-info{% else %}table-warning{% endif %}">
+                <td><strong>{{ task.title }}</strong></td>
+                <td>{{ task.description|truncatewords:15|default:"—" }}</td>
+                <td>{{ task.assigned_to|default:"Unassigned" }}</td>
+                <td>{{ task.created_by }}</td>
+                <td>
+                    <span class="badge bg-secondary">{{ task.get_status_display }}</span>
+                </td>
+                <td>
+                    <a href="{% url 'task_edit' task.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                    {% if task.status != 'complete' %}
+                        <a href="{% url 'task_complete' task.pk %}" class="btn btn-sm btn-success">Mark Complete</a>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6" class="text-center py-4">No tasks yet. <a href="{% url 'task_add' %}">Create one!</a></td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
