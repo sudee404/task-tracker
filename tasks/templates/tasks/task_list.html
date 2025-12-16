@@ -1,15 +1,24 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 {% block title %}Tasks{% endblock %}
-
 {% block content %}
 <h1 class="mb-4">All Tasks</h1>
-
 <div class="row mb-3">
-    <div class="col">
+    <div class="col-md-6">
+        <form method="get" class="d-flex">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search tasks..." class="form-control me-2">
+            <select name="status" class="form-select me-2">
+                <option value="">All Statuses</option>
+                <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="in_progress" {% if request.GET.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                <option value="complete" {% if request.GET.status == 'complete' %}selected{% endif %}>Complete</option>
+            </select>
+            <button type="submit" class="btn btn-outline-secondary">Filter</button>
+        </form>
+    </div>
+    <div class="col-md-6 text-end">
         <a href="{% url 'task_add' %}" class="btn btn-primary">+ Add New Task</a>
     </div>
 </div>
-
 <table class="table table-hover align-middle">
     <thead class="table-dark">
         <tr>
@@ -18,19 +27,25 @@
             <th>Assigned To</th>
             <th>Created By</th>
             <th>Status</th>
+            <th>Priority</th>
+            <th>Due Date</th>
             <th>Actions</th>
         </tr>
     </thead>
     <tbody>
         {% for task in tasks %}
-            <tr class="{% if task.status == 'complete' %}table-success{% elif task.status == 'in_progress' %}table-info{% else %}table-warning{% endif %}">
+            <tr class="status-{{ task.status }}">
                 <td><strong>{{ task.title }}</strong></td>
                 <td>{{ task.description|truncatewords:15|default:"—" }}</td>
                 <td>{{ task.assigned_to|default:"Unassigned" }}</td>
                 <td>{{ task.created_by }}</td>
+                <td><span class="badge bg-secondary">{{ task.get_status_display }}</span></td>
                 <td>
-                    <span class="badge bg-secondary">{{ task.get_status_display }}</span>
+                    {% if task.priority == 'high' %}<span class="badge bg-danger">{{ task.get_priority_display }}</span>
+                    {% elif task.priority == 'medium' %}<span class="badge bg-warning">{{ task.get_priority_display }}</span>
+                    {% else %}<span class="badge bg-info">{{ task.get_priority_display }}</span>{% endif %}
                 </td>
+                <td>{{ task.due_date|date:"Y-m-d"|default:"—" }}</td>
                 <td>
                     <a href="{% url 'task_edit' task.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
                     {% if task.status != 'complete' %}
@@ -40,7 +55,7 @@
             </tr>
         {% empty %}
             <tr>
-                <td colspan="6" class="text-center py-4">No tasks yet. <a href="{% url 'task_add' %}">Create one!</a></td>
+                <td colspan="8" class="text-center py-4">No tasks yet. <a href="{% url 'task_add' %}">Create one!</a></td>
             </tr>
         {% endfor %}
     </tbody>

@@ -1,22 +1,20 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 {% block title %}Mark Task Complete{% endblock %}
-
 {% block content %}
 <h1 class="mb-4">Mark Task as Complete</h1>
-
 <div class="alert alert-warning">
     <strong>Are you sure?</strong> You are about to mark the following task as complete:
 </div>
-
 <div class="card mb-4">
     <div class="card-body">
         <h5>{{ task.title }}</h5>
         <p><strong>Description:</strong> {{ task.description|default:"—" }}</p>
         <p><strong>Assigned to:</strong> {{ task.assigned_to|default:"Unassigned" }}</p>
         <p><strong>Current status:</strong> <span class="badge bg-secondary">{{ task.get_status_display }}</span></p>
+        <p><strong>Priority:</strong> {{ task.get_priority_display|default:"—" }}</p>
+        <p><strong>Due Date:</strong> {{ task.due_date|date:"Y-m-d"|default:"—" }}</p>
     </div>
 </div>
-
 <form method="post">
     {% csrf_token %}
     <button type="submit" class="btn btn-success btn-lg">Yes, Mark as Complete</button>

@@ -1,13 +1,41 @@
-{% extends 'index/base.html' %}
+{% extends 'base.html' %}
 {% load crispy_forms_tags %}
 
-{% block title %}Register{% endblock %}
+{% block title %}Register - Task Tracker{% endblock %}
 
+{% block navbar %}{% endblock %}
 {% block content %}
-    <h2>Register</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form|crispy }}
-        <button type="submit" class="btn btn-primary">Register</button>
-    </form>
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card mt-5 shadow-sm border-0">
+            <div class="card-body p-5">
+                <h2 class="card-title text-center mb-4 fw-bold text-primary">
+                    Create Your Account
+                </h2>
+                <p class="text-center text-muted mb-4">
+                    Join Task Tracker and start managing your tasks efficiently.
+                </p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form|crispy }}
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mt-3 fw-semibold">
+                        Register
+                    </button>
+                </form>
+
+                <div class="text-center mt-4">
+                    <p class="mb-0 text-muted">
+                        Already have an account?
+                        <a href="{% url 'login' %}" class="text-primary fw-semibold text-decoration-none">
+                            Log in
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
+{% block footer %}{% endblock %}
